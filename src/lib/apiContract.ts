@@ -4,6 +4,101 @@
  */
 
 export interface paths {
+    "/detection-feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List operator feedback on detections with per-analysis precision */
+        get: {
+            parameters: {
+                query?: {
+                    runId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: components["responses"]["DetectionFeedbackList"];
+                401: components["responses"]["AuthError"];
+            };
+        };
+        /** Record or replace operator feedback on an event or a run's person count */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DetectionFeedbackMutation"];
+                };
+            };
+            responses: {
+                200: components["responses"]["DetectionFeedbackItem"];
+                400: components["responses"]["ValidationError"];
+                401: components["responses"]["AuthError"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/detection-feedback/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw operator feedback */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["Id"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Feedback withdrawn */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @constant */
+                            ok: true;
+                        };
+                    };
+                };
+                401: components["responses"]["AuthError"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/dashboard-summary": {
         parameters: {
             query?: never;
@@ -1038,6 +1133,58 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        DetectionFeedbackMutation: {
+            /** @constant */
+            kind: "event";
+            runId: string;
+            eventId: string;
+            /** @enum {unknown} */
+            verdict: "false_positive" | "confirmed";
+            note?: string;
+        } | {
+            /** @constant */
+            kind: "person_count";
+            runId: string;
+            actualCount: number;
+            note?: string;
+        };
+        DetectionFeedback: {
+            id: string;
+            /** @enum {unknown} */
+            kind: "event" | "person_count";
+            runId: string;
+            analysisType: string;
+            mediaSourceId: string | null;
+            sourceName: string;
+            runCreatedAt: string | null;
+            note: string;
+            reviewedBy: {
+                role: string;
+                subject: string;
+            };
+            createdAt: string;
+            updatedAt: string;
+            snapshotUrl: string | null;
+            eventId?: string;
+            /** @enum {unknown} */
+            verdict?: "false_positive" | "confirmed";
+            event?: {
+                trackId: number | null;
+                roiId: string | null;
+                startTimeSeconds: number;
+                endTimeSeconds: number;
+                maxConfidence: number;
+                snapshotPath: string | null;
+            };
+            reportedCount?: number;
+            actualCount?: number;
+        };
+        DetectionFeedbackStats: {
+            falsePositive: number;
+            confirmed: number;
+            precision: number | null;
+            countCorrections: number;
+        };
         ExpectedVersion: {
             expectedVersion: number;
         };
@@ -1362,6 +1509,35 @@ export interface components {
                     overview: {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+        /** @description Operator feedback and per-analysis statistics */
+        DetectionFeedbackList: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    /** @constant */
+                    ok: true;
+                    items: components["schemas"]["DetectionFeedback"][];
+                    stats: {
+                        [key: string]: components["schemas"]["DetectionFeedbackStats"];
+                    };
+                };
+            };
+        };
+        /** @description Saved operator feedback */
+        DetectionFeedbackItem: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    /** @constant */
+                    ok: true;
+                    item: components["schemas"]["DetectionFeedback"];
                 };
             };
         };

@@ -15,6 +15,7 @@ dist-ssr
 .venv/
 venv/
 runtime-analysis/
+server/data/detection-feedback.json
 playwright-report/
 test-results/
 __pycache__/

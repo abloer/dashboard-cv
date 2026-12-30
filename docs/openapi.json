@@ -25,6 +25,65 @@
     { "bearerAuth": [] }
   ],
   "paths": {
+    "/detection-feedback": {
+      "get": {
+        "tags": ["Dashboard"],
+        "summary": "List operator feedback on detections with per-analysis precision",
+        "x-required-roles": ["viewer", "operator", "admin"],
+        "parameters": [
+          { "name": "runId", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "$ref": "#/components/responses/DetectionFeedbackList" },
+          "401": { "$ref": "#/components/responses/AuthError" }
+        }
+      },
+      "put": {
+        "tags": ["Dashboard"],
+        "summary": "Record or replace operator feedback on an event or a run's person count",
+        "x-required-roles": ["operator", "admin"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DetectionFeedbackMutation" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/DetectionFeedbackItem" },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "401": { "$ref": "#/components/responses/AuthError" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/detection-feedback/{id}": {
+      "delete": {
+        "tags": ["Dashboard"],
+        "summary": "Withdraw operator feedback",
+        "x-required-roles": ["operator", "admin"],
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": {
+          "200": {
+            "description": "Feedback withdrawn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok"],
+                  "properties": { "ok": { "const": true } }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/AuthError" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/dashboard-summary": {
       "get": {
         "tags": ["Dashboard"],
@@ -894,6 +953,43 @@
           }
         }
       },
+      "DetectionFeedbackList": {
+        "description": "Operator feedback and per-analysis statistics",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["ok", "items", "stats"],
+              "properties": {
+                "ok": { "const": true },
+                "items": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/DetectionFeedback" }
+                },
+                "stats": {
+                  "type": "object",
+                  "additionalProperties": { "$ref": "#/components/schemas/DetectionFeedbackStats" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "DetectionFeedbackItem": {
+        "description": "Saved operator feedback",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["ok", "item"],
+              "properties": {
+                "ok": { "const": true },
+                "item": { "$ref": "#/components/schemas/DetectionFeedback" }
+              }
+            }
+          }
+        }
+      },
       "DashboardSummary": {
         "description": "Aggregated operational dashboard summary",
         "content": {
@@ -1046,6 +1142,84 @@
           "stderr": { "type": "string" }
         },
         "additionalProperties": true
+      },
+      "DetectionFeedbackMutation": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["kind", "runId", "eventId", "verdict"],
+            "properties": {
+              "kind": { "const": "event" },
+              "runId": { "type": "string", "minLength": 1 },
+              "eventId": { "type": "string", "minLength": 1 },
+              "verdict": { "enum": ["false_positive", "confirmed"] },
+              "note": { "type": "string", "maxLength": 500 }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["kind", "runId", "actualCount"],
+            "properties": {
+              "kind": { "const": "person_count" },
+              "runId": { "type": "string", "minLength": 1 },
+              "actualCount": { "type": "integer", "minimum": 0, "maximum": 1000 },
+              "note": { "type": "string", "maxLength": 500 }
+            }
+          }
+        ]
+      },
+      "DetectionFeedback": {
+        "type": "object",
+        "required": [
+          "id", "kind", "runId", "analysisType", "mediaSourceId", "sourceName", "runCreatedAt",
+          "note", "reviewedBy", "createdAt", "updatedAt", "snapshotUrl"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["event", "person_count"] },
+          "runId": { "type": "string" },
+          "analysisType": { "type": "string" },
+          "mediaSourceId": { "type": ["string", "null"] },
+          "sourceName": { "type": "string" },
+          "runCreatedAt": { "type": ["string", "null"] },
+          "note": { "type": "string" },
+          "reviewedBy": {
+            "type": "object",
+            "required": ["role", "subject"],
+            "properties": { "role": { "type": "string" }, "subject": { "type": "string" } }
+          },
+          "createdAt": { "type": "string" },
+          "updatedAt": { "type": "string" },
+          "snapshotUrl": { "type": ["string", "null"] },
+          "eventId": { "type": "string" },
+          "verdict": { "enum": ["false_positive", "confirmed"] },
+          "event": {
+            "type": "object",
+            "required": [
+              "trackId", "roiId", "startTimeSeconds", "endTimeSeconds", "maxConfidence", "snapshotPath"
+            ],
+            "properties": {
+              "trackId": { "type": ["integer", "null"] },
+              "roiId": { "type": ["string", "null"] },
+              "startTimeSeconds": { "type": "number" },
+              "endTimeSeconds": { "type": "number" },
+              "maxConfidence": { "type": "number" },
+              "snapshotPath": { "type": ["string", "null"] }
+            }
+          },
+          "reportedCount": { "type": "integer" },
+          "actualCount": { "type": "integer" }
+        }
+      },
+      "DetectionFeedbackStats": {
+        "type": "object",
+        "required": ["falsePositive", "confirmed", "precision", "countCorrections"],
+        "properties": {
+          "falsePositive": { "type": "integer" },
+          "confirmed": { "type": "integer" },
+          "precision": { "type": ["number", "null"] },
+          "countCorrections": { "type": "integer" }
+        }
       },
       "ExpectedVersion": {
         "type": "object",

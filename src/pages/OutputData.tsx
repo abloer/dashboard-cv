@@ -15,6 +15,10 @@ import { useSearchParams } from "react-router-dom";
 import { SnapshotLightbox, type SnapshotLightboxItem } from "@/components/media/SnapshotLightbox";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Header } from "@/components/layout/Header";
+import {
+  EventFeedbackControls,
+  PersonCountCorrection,
+} from "@/components/feedback/DetectionFeedbackControls";
 import { MetricCard } from "@/components/dashboard/MetricCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -361,6 +365,11 @@ const OutputData = () => {
                     <p className="text-sm text-muted-foreground">
                       Raw track teknis: {selectedSourceSummary.latestAnalysisSummary.rawDetectedTrackCount}
                     </p>
+                    <PersonCountCorrection
+                      key={selectedSourceSummary.latestAnalysisSummary.id}
+                      runId={selectedSourceSummary.latestAnalysisSummary.id}
+                      reported={selectedSourceSummary.latestAnalysisSummary.stableDetectedTrackCount}
+                    />
                   </CardContent>
                 </Card>
                 <Card className="border-border/60 bg-background/20">
@@ -472,6 +481,10 @@ const OutputData = () => {
                               <p className="text-sm text-muted-foreground">
                                 Confidence max {event.max_confidence.toFixed(2)}
                               </p>
+                              <EventFeedbackControls
+                                runId={selectedSourceSummary.latestAnalysisSummary.id}
+                                eventId={event.event_id}
+                              />
                             </div>
                             <div className="overflow-hidden rounded-lg border border-border/70 bg-background/40">
                               {event.snapshotUrl ? (

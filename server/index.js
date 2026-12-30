@@ -56,6 +56,12 @@ const {
   createDashboardSummaryBoundary,
 } = require("./dashboardSummary");
 const {
+  createDetectionFeedbackBoundary,
+} = require("./detectionFeedback");
+const {
+  createJsonDetectionFeedbackRepository,
+} = require("./repositories/detectionFeedbackRepository");
+const {
   createSourcePreviewUploadBoundary,
 } = require("./sourcePreviewUploads");
 const {
@@ -216,6 +222,9 @@ const mediaRegistryPath = path.resolve(
 );
 const analysisHistoryPath = path.resolve(
   process.env.ANALYSIS_HISTORY_PATH || path.join(repoRoot, "server/data/analysis-history.json")
+);
+const detectionFeedbackPath = path.resolve(
+  process.env.DETECTION_FEEDBACK_PATH || path.join(repoRoot, "server/data/detection-feedback.json")
 );
 const analysisJobsPath = path.resolve(
   process.env.ANALYSIS_JOBS_PATH || path.join(repoRoot, "server/data/analysis-jobs.json")
@@ -835,6 +844,14 @@ const dashboardSummaryBoundary = createDashboardSummaryBoundary({
   readRunSummary,
 });
 
+const detectionFeedbackBoundary = createDetectionFeedbackBoundary({
+  logger,
+  readAnalysisHistory,
+  readRunSummary,
+  repository: createJsonDetectionFeedbackRepository({ filePath: detectionFeedbackPath }),
+  snapshotUrlFor: publicSnapshotUrl,
+});
+
 const analysisBoundary = createAnalysisBoundary({
   AnalysisJobConflictError,
   analysisJobRepository,
@@ -909,6 +926,8 @@ app.use(
 );
 
 app.use(dashboardSummaryBoundary.router);
+
+app.use(detectionFeedbackBoundary.router);
 
 app.use(analysisBoundary.router);
 

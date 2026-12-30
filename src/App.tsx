@@ -24,6 +24,7 @@ const DumpTruckBedOpenSetup = lazy(() => import("./pages/DumpTruckBedOpenSetup")
 const HseSafetyRulesRun = lazy(() => import("./pages/HseSafetyRulesRun"));
 const NoHelmetAnalysis = lazy(() => import("./pages/NoHelmetAnalysis"));
 const LiveMonitoring = lazy(() => import("./pages/LiveMonitoring"));
+const DetectionReview = lazy(() => import("./pages/DetectionReview"));
 const Models = lazy(() => import("./pages/Models"));
 
 const queryClient = new QueryClient();
@@ -56,6 +57,7 @@ export const AppRoutes = () => (
       <Route path="/hse-safety-rules-run" element={<HseSafetyRulesRun />} />
       <Route path="/no-helmet-analysis" element={<NoHelmetAnalysis />} />
       <Route path="/live-monitoring" element={<LiveMonitoring />} />
+      <Route path="/detection-review" element={<DetectionReview />} />
       <Route path="/models" element={<Models />} />
       <Route path="/models/datasets" element={<Models />} />
       <Route path="/models/training-jobs" element={<Models />} />
